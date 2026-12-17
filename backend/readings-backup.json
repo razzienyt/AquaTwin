@@ -1,0 +1,617 @@
+﻿{
+    "value":  [
+                  {
+                      "id":  1,
+                      "level":  3.9,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T03:55:10.860Z"
+                  },
+                  {
+                      "id":  2,
+                      "level":  3.611,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:14.284Z"
+                  },
+                  {
+                      "id":  3,
+                      "level":  3.6218625,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:15.265Z"
+                  },
+                  {
+                      "id":  4,
+                      "level":  3.63258921875,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:16.270Z"
+                  },
+                  {
+                      "id":  5,
+                      "level":  3.6431818535156255,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:17.266Z"
+                  },
+                  {
+                      "id":  6,
+                      "level":  3.6536420803466805,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:18.265Z"
+                  },
+                  {
+                      "id":  7,
+                      "level":  3.6639715543423472,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:20.100Z"
+                  },
+                  {
+                      "id":  8,
+                      "level":  3.674171909913068,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:20.265Z"
+                  },
+                  {
+                      "id":  9,
+                      "level":  3.6842447610391544,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:22.089Z"
+                  },
+                  {
+                      "id":  10,
+                      "level":  3.694191701526165,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:23.089Z"
+                  },
+                  {
+                      "id":  11,
+                      "level":  3.7040143052570884,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:24.088Z"
+                  },
+                  {
+                      "id":  12,
+                      "level":  3.713714126441375,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:25.098Z"
+                  },
+                  {
+                      "id":  13,
+                      "level":  3.723292699860858,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:26.094Z"
+                  },
+                  {
+                      "id":  14,
+                      "level":  3.7327515411125973,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:27.097Z"
+                  },
+                  {
+                      "id":  15,
+                      "level":  3.74209214684869,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:28.100Z"
+                  },
+                  {
+                      "id":  16,
+                      "level":  3.7513159950130817,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:29.086Z"
+                  },
+                  {
+                      "id":  17,
+                      "level":  3.760424545075418,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:30.098Z"
+                  },
+                  {
+                      "id":  18,
+                      "level":  3.7694192382619756,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:31.090Z"
+                  },
+                  {
+                      "id":  19,
+                      "level":  3.778301497783701,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:32.097Z"
+                  },
+                  {
+                      "id":  20,
+                      "level":  3.787072729061405,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:33.092Z"
+                  },
+                  {
+                      "id":  21,
+                      "level":  3.7957343199481373,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:34.083Z"
+                  },
+                  {
+                      "id":  22,
+                      "level":  3.8042876409487856,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:35.089Z"
+                  },
+                  {
+                      "id":  23,
+                      "level":  3.812734045436926,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:36.094Z"
+                  },
+                  {
+                      "id":  24,
+                      "level":  3.8210748698689647,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:37.090Z"
+                  },
+                  {
+                      "id":  25,
+                      "level":  3.8293114339956027,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:38.089Z"
+                  },
+                  {
+                      "id":  26,
+                      "level":  3.8374450410706578,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:39.098Z"
+                  },
+                  {
+                      "id":  27,
+                      "level":  3.845476978057275,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:40.096Z"
+                  },
+                  {
+                      "id":  28,
+                      "level":  3.853408515831559,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:41.088Z"
+                  },
+                  {
+                      "id":  29,
+                      "level":  3.861240909383665,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:41.269Z"
+                  },
+                  {
+                      "id":  30,
+                      "level":  3.868975398016369,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:42.335Z"
+                  },
+                  {
+                      "id":  31,
+                      "level":  3.8766132055411644,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:43.269Z"
+                  },
+                  {
+                      "id":  32,
+                      "level":  3.8841555404719,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:44.271Z"
+                  },
+                  {
+                      "id":  33,
+                      "level":  3.8916035962160014,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:45.268Z"
+                  },
+                  {
+                      "id":  34,
+                      "level":  3.8989585512633016,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:46.270Z"
+                  },
+                  {
+                      "id":  35,
+                      "level":  3.9062215693725104,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:47.268Z"
+                  },
+                  {
+                      "id":  36,
+                      "level":  3.913393799755354,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:48.274Z"
+                  },
+                  {
+                      "id":  37,
+                      "level":  3.9204763772584124,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:49.269Z"
+                  },
+                  {
+                      "id":  38,
+                      "level":  3.927470422542682,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:50.272Z"
+                  },
+                  {
+                      "id":  39,
+                      "level":  3.934377042260899,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:51.276Z"
+                  },
+                  {
+                      "id":  40,
+                      "level":  3.941197329232638,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:52.276Z"
+                  },
+                  {
+                      "id":  41,
+                      "level":  3.9479323626172302,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:53.278Z"
+                  },
+                  {
+                      "id":  42,
+                      "level":  3.954583208084515,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:54.276Z"
+                  },
+                  {
+                      "id":  43,
+                      "level":  3.9611509179834585,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:55.278Z"
+                  },
+                  {
+                      "id":  44,
+                      "level":  3.9676365315086652,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:56.274Z"
+                  },
+                  {
+                      "id":  45,
+                      "level":  3.974041074864807,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:57.274Z"
+                  },
+                  {
+                      "id":  46,
+                      "level":  3.980365561428997,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:58.276Z"
+                  },
+                  {
+                      "id":  47,
+                      "level":  3.9866109919111348,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:00:59.277Z"
+                  },
+                  {
+                      "id":  48,
+                      "level":  3.9927783545122457,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:00.277Z"
+                  },
+                  {
+                      "id":  49,
+                      "level":  3.998868625080843,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:01.265Z"
+                  },
+                  {
+                      "id":  50,
+                      "level":  4.004882767267333,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:02.263Z"
+                  },
+                  {
+                      "id":  51,
+                      "level":  4.010821732676491,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:03.277Z"
+                  },
+                  {
+                      "id":  52,
+                      "level":  4.016686461018035,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:04.269Z"
+                  },
+                  {
+                      "id":  53,
+                      "level":  4.02247788025531,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:05.275Z"
+                  },
+                  {
+                      "id":  54,
+                      "level":  4.028196906752118,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:06.265Z"
+                  },
+                  {
+                      "id":  55,
+                      "level":  4.033844445417717,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:07.265Z"
+                  },
+                  {
+                      "id":  56,
+                      "level":  4.039421389849996,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:09.084Z"
+                  },
+                  {
+                      "id":  57,
+                      "level":  4.044928622476871,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:10.088Z"
+                  },
+                  {
+                      "id":  58,
+                      "level":  4.05036701469591,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:11.092Z"
+                  },
+                  {
+                      "id":  59,
+                      "level":  4.055737427012211,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:12.086Z"
+                  },
+                  {
+                      "id":  60,
+                      "level":  4.061040709174558,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:13.088Z"
+                  },
+                  {
+                      "id":  61,
+                      "level":  4.066277700309876,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:14.097Z"
+                  },
+                  {
+                      "id":  62,
+                      "level":  4.071449229056003,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:15.082Z"
+                  },
+                  {
+                      "id":  63,
+                      "level":  4.076556113692803,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:16.083Z"
+                  },
+                  {
+                      "id":  64,
+                      "level":  4.081599162271643,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:17.091Z"
+                  },
+                  {
+                      "id":  65,
+                      "level":  4.086579172743248,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:18.094Z"
+                  },
+                  {
+                      "id":  66,
+                      "level":  4.091496933083957,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:19.080Z"
+                  },
+                  {
+                      "id":  67,
+                      "level":  4.096353221420408,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:20.079Z"
+                  },
+                  {
+                      "id":  68,
+                      "level":  4.101148806152653,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:21.085Z"
+                  },
+                  {
+                      "id":  69,
+                      "level":  4.105884446075745,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:22.080Z"
+                  },
+                  {
+                      "id":  70,
+                      "level":  4.110560890499798,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:23.086Z"
+                  },
+                  {
+                      "id":  71,
+                      "level":  4.115178879368551,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:24.086Z"
+                  },
+                  {
+                      "id":  72,
+                      "level":  4.119739143376444,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:25.053Z"
+                  },
+                  {
+                      "id":  73,
+                      "level":  4.124242404084239,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:25.259Z"
+                  },
+                  {
+                      "id":  74,
+                      "level":  4.128689374033186,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:26.262Z"
+                  },
+                  {
+                      "id":  75,
+                      "level":  4.133080756857772,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:27.266Z"
+                  },
+                  {
+                      "id":  76,
+                      "level":  4.13741724739705,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:28.260Z"
+                  },
+                  {
+                      "id":  77,
+                      "level":  4.141699531804587,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:30.045Z"
+                  },
+                  {
+                      "id":  78,
+                      "level":  4.14592828765703,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:30.264Z"
+                  },
+                  {
+                      "id":  79,
+                      "level":  4.150104184061317,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:31.267Z"
+                  },
+                  {
+                      "id":  80,
+                      "level":  4.1542278817605505,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:32.263Z"
+                  },
+                  {
+                      "id":  81,
+                      "level":  4.158300033238544,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:33.259Z"
+                  },
+                  {
+                      "id":  82,
+                      "level":  4.162321282823062,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:34.266Z"
+                  },
+                  {
+                      "id":  83,
+                      "level":  4.166292266787774,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:35.261Z"
+                  },
+                  {
+                      "id":  84,
+                      "level":  4.170213613452927,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:36.265Z"
+                  },
+                  {
+                      "id":  85,
+                      "level":  4.174085943284766,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:38.082Z"
+                  },
+                  {
+                      "id":  86,
+                      "level":  4.177909868993706,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:39.087Z"
+                  },
+                  {
+                      "id":  87,
+                      "level":  4.181685995631285,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:40.083Z"
+                  },
+                  {
+                      "id":  88,
+                      "level":  4.1854149206858935,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:41.092Z"
+                  },
+                  {
+                      "id":  89,
+                      "level":  4.18909723417732,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:42.091Z"
+                  },
+                  {
+                      "id":  90,
+                      "level":  4.192733518750103,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:43.079Z"
+                  },
+                  {
+                      "id":  91,
+                      "level":  4.196324349765726,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:44.096Z"
+                  },
+                  {
+                      "id":  92,
+                      "level":  4.199870295393655,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:45.096Z"
+                  },
+                  {
+                      "id":  93,
+                      "level":  4.203371916701235,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:46.085Z"
+                  },
+                  {
+                      "id":  94,
+                      "level":  4.2068297677424695,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:47.087Z"
+                  },
+                  {
+                      "id":  95,
+                      "level":  4.210244395645689,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:48.087Z"
+                  },
+                  {
+                      "id":  96,
+                      "level":  4.213616340700118,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:49.080Z"
+                  },
+                  {
+                      "id":  97,
+                      "level":  4.216946136441367,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:50.085Z"
+                  },
+                  {
+                      "id":  98,
+                      "level":  4.22023430973585,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:51.087Z"
+                  },
+                  {
+                      "id":  99,
+                      "level":  4.223481380864152,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:52.087Z"
+                  },
+                  {
+                      "id":  100,
+                      "level":  4.226687863603351,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:53.079Z"
+                  },
+                  {
+                      "id":  101,
+                      "level":  4.229854265308309,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:54.085Z"
+                  },
+                  {
+                      "id":  102,
+                      "level":  4.2329810869919555,
+                      "source":  "simulation",
+                      "timestamp":  "2026-12-17T04:01:55.090Z"
+                  }
+              ],
+    "Count":  102
+}
