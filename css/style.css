@@ -428,3 +428,13 @@ input:focus, select:focus { border-color: var(--primary); }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.25); border-radius: 5px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,.4); }
+
+/* ============ UNITY WEBGL ============ */
+#unity-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #0a1a2b;
+}

@@ -7,6 +7,10 @@ let filterSource = 'all';   // all | live | sim
 let filterRisk = 'all';     // all | normal | warning | critical
 let searchText = '';
 let visibleRows = [];
+function isUncalibrated(r) {
+  return r.raw?.mode === 'DEMO' &&
+         r.raw?.calibrated === false;
+}
 
 const RANGES = [
   ['1h', 3600e3], ['6h', 6 * 3600e3], ['24h', 86400e3], ['7d', 7 * 86400e3], ['all', null],
@@ -19,7 +23,15 @@ export function render(container) {
       <div class="page-head">
         <div>
           <h2>Monitoring History</h2>
-          <div class="sub">Recorded water-level readings · ${status.mode === 'SIM' ? '<span class="tag sim">SIMULATED DATA</span>' : '<span class="tag live">LIVE DATA</span>'}</div>
+          <div class="sub">Recorded water-level readings · 
+          ${
+            status.dataSource === 'firebase' && !status.calibrated
+              ? '<span class="tag sim">FIREBASE DEMO / UNCALIBRATED</span>'
+              : status.mode === 'SIM'
+                ? '<span class="tag sim">SIMULATED DATA</span>'
+                : '<span class="tag live">LIVE DATA</span>'
+          }
+          </div>
         </div>
         <div class="btn-row">
           <button class="btn" id="btn-export">Export CSV</button>
@@ -35,7 +47,7 @@ export function render(container) {
             </div>
             <select id="f-source" style="width:auto;padding:6px 10px;font-size:12px">
               <option value="all">All sources</option>
-              <option value="live">ESP32 Live</option>
+              <option value="live">Live Sensor / Firebase</option>
               <option value="sim">Simulated</option>
             </select>
             <select id="f-risk" style="width:auto;padding:6px 10px;font-size:12px">
@@ -88,20 +100,36 @@ export function destroy() { unsub.forEach(fn => fn()); unsub = []; }
 function filtered() {
   const cfg = getConfig();
   const cutoff = rangeMs ? Date.now() - rangeMs : 0;
-  let rows = getHistory().filter(r => r.t >= cutoff);
-  if (filterSource !== 'all') rows = rows.filter(r => r.source === filterSource);
+
+  let rows = getHistory()
+    .filter(r => r.t >= cutoff);
+
+  if (filterSource !== 'all') {
+    rows = rows.filter(r => r.source === filterSource);
+  }
+
   if (filterRisk !== 'all') {
     rows = rows.filter(r => {
-      const lvl = r.level >= cfg.critLevel ? 'critical' : r.level >= cfg.warnLevel ? 'warning' : 'normal';
+      if (isUncalibrated(r)) return false;
+
+      const lvl = r.level >= cfg.critLevel
+        ? 'critical'
+        : r.level >= cfg.warnLevel
+          ? 'warning'
+          : 'normal';
+
       return lvl === filterRisk;
     });
   }
+
   if (searchText) {
     rows = rows.filter(r =>
       fmtDateTime(r.t).toLowerCase().includes(searchText) ||
-      r.source.includes(searchText) ||
-      String(r.level).includes(searchText));
+      String(r.source).toLowerCase().includes(searchText) ||
+      String(r.level).includes(searchText)
+    );
   }
+
   return rows;
 }
 
@@ -115,23 +143,55 @@ function renderRows() {
   $('#hist-count').textContent = `${rows.length} reading${rows.length === 1 ? '' : 's'} shown`;
 
   body.innerHTML = rows.map(r => {
-    const risk = r.level >= cfg.critLevel ? 'critical' : r.level >= cfg.warnLevel ? 'warning' : 'normal';
+    const uncalibrated = isUncalibrated(r);
+
+    const firebaseStatus = String(
+      r.raw?.originalStatus ?? r.raw?.status ?? ''
+    ).toLowerCase();
+
+    const risk = uncalibrated
+      ? firebaseStatus === 'safe' ? 'normal'
+        : firebaseStatus === 'alert' ? 'warning'
+        : firebaseStatus === 'critical' ? 'critical'
+        : firebaseStatus === 'noreading' ? 'no reading'
+        : 'unknown'
+      : r.level >= cfg.critLevel
+        ? 'critical'
+        : r.level >= cfg.warnLevel
+          ? 'warning'
+          : 'normal';
     const riskStyle = risk === 'critical'
       ? 'background:rgba(239,68,68,.14);color:var(--critical)'
       : risk === 'warning'
         ? 'background:rgba(250,204,21,.14);color:var(--warning)'
-        : 'background:rgba(16,185,129,.14);color:var(--success)';
-    const note = r.source === 'sim' && r.raw
-      ? `rain:${['low','mod','heavy'][r.raw.rainfall] ?? '?'} flow:${['low','mod','high'][r.raw.flow] ?? '?'}`
-      : '';
+        : risk === 'normal'
+          ? 'background:rgba(16,185,129,.14);color:var(--success)'
+          : 'background:rgba(148,163,184,.14);color:var(--text-2)';
+    const note = uncalibrated
+      ? `Firebase status: ${r.raw?.originalStatus ?? r.raw?.status ?? 'Unknown'} · Uncalibrated`
+      : r.source === 'sim' && r.raw
+        ? `rain:${['low','mod','heavy'][r.raw.rainfall] ?? '?'} flow:${['low','mod','high'][r.raw.flow] ?? '?'}`
+        : '';
     return `<tr>
       <td class="mono">${fmtDateTime(r.t)}</td>
       <td><strong>${fmtNum(r.level)} m</strong></td>
       <td>${fmtNum(r.distance * 100, 1)} cm</td>
-      <td><span class="tag ${r.source === 'live' ? 'live' : 'sim'}">${r.source === 'live' ? 'ESP32' : 'SIM'}</span></td>
-      <td><span class="tag" style="${riskStyle}">${risk.toUpperCase()}</span></td>
-      <td class="stat-sub">${note}</td>
-    </tr>`;
+      <td>
+        <span class="tag ${r.source === 'live' ? 'live' : 'sim'}">
+          ${r.source === 'live'
+            ? (isUncalibrated(r) ? 'FIREBASE DEMO' : 'LIVE SENSOR')
+            : 'SIM'}
+        </span>
+      </td>
+      <td><span class="tag" style="${riskStyle}">
+      ${uncalibrated
+        ? risk === 'normal' ? 'SAFE'
+          : risk === 'warning' ? 'ALERT'
+          : risk === 'critical' ? 'CRITICAL'
+          : risk.toUpperCase()
+        : risk.toUpperCase()}</span></td>
+            <td class="stat-sub">${note}</td>
+          </tr>`;
   }).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-2);padding:30px">No readings match the current filters.</td></tr>`;
 }
 
@@ -140,10 +200,13 @@ function exportCsv() {
   const rows = filtered();
   const header = 'timestamp_iso,water_level_m,distance_cm,source,risk';
   const lines = [header];
-  rows.forEach(r => {
-    const risk = r.level >= cfg.critLevel ? 'critical' : r.level >= cfg.warnLevel ? 'warning' : 'normal';
-    lines.push(`${new Date(r.t).toISOString()},${r.level.toFixed(4)},${(r.distance * 100).toFixed(1)},${r.source},${risk}`);
-  });
+  const risk = isUncalibrated(r)
+    ? 'uncalibrated'
+    : r.level >= cfg.critLevel
+      ? 'critical'
+      : r.level >= cfg.warnLevel
+        ? 'warning'
+        : 'normal';
   const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

@@ -27,6 +27,17 @@ import {
 let chart = null;
 let unsub = [];
 
+function isUncalibrated(r) {
+  return r.raw?.mode === 'DEMO' &&
+         r.raw?.calibrated === false;
+}
+
+function getValidHistory() {
+  return getHistory().filter(r =>
+    Number.isFinite(r.level) &&
+    !isUncalibrated(r)
+  );
+}
 export function render(container) {
   container.innerHTML = `
     <div class="page">
@@ -42,7 +53,13 @@ export function render(container) {
 
       <div class="note-box info">
         Threshold values shown are <strong>demonstration values</strong> pending site verification.
-        Data source: ${status.mode === 'SIM' ? '<span class="tag sim">SIMULATED</span>' : '<span class="tag live">LIVE ESP32</span>'}.
+        Data source: ${
+          status.dataSource === 'firebase' && !status.calibrated
+            ? '<span class="tag sim">FIREBASE DEMO / UNCALIBRATED</span>'
+            : status.mode === 'SIM'
+              ? '<span class="tag sim">SIMULATED</span>'
+              : '<span class="tag live">LIVE SENSOR</span>'
+        }.
       </div>
 
       <div class="stat-row" id="report-stats"></div>
@@ -82,7 +99,8 @@ function renderStats() {
   const el = $('#report-stats');
   if (!el) return;
   const cfg = getConfig();
-  const hist = getHistory().filter(r => r.t >= Date.now() - 86400e3);
+  const hist = getValidHistory()
+    .filter(r => r.t >= Date.now() - 86400e3);
   if (!hist.length) {
     el.innerHTML = `<div class="card mini-stat" style="grid-column:1/-1"><div class="v">—</div><div class="l">No readings in the last 24 hours</div></div>`;
     renderExposure([]); renderHourly();
@@ -112,7 +130,13 @@ function renderExposure(hist) {
   const el = $('#exposure');
   if (!el) return;
   const cfg = getConfig();
-  const levels = (hist.length ? hist : getHistory()).map(r => r.level);
+  const sourceRows = hist.length
+    ? hist
+    : getValidHistory();
+
+  const levels = sourceRows
+    .filter(r => Number.isFinite(r.level))
+    .map(r => r.level);
   if (!levels.length) { el.innerHTML = '<div class="stat-sub">No data.</div>'; return; }
   const warnN = levels.filter(l => l >= cfg.warnLevel && l < cfg.critLevel).length;
   const critN = levels.filter(l => l >= cfg.critLevel).length;
@@ -139,7 +163,8 @@ function renderExposure(hist) {
 function renderHourly() {
   const body = $('#hourly-body');
   if (!body) return;
-  const hist = getHistory().filter(r => r.t >= Date.now() - 24 * 3600e3);
+  const hist = getValidHistory()
+    .filter(r => r.t >= Date.now() - 24 * 3600e3);
   const buckets = new Map();
   hist.forEach(r => {
     const d = new Date(r.t);

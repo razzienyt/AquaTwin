@@ -1,5 +1,11 @@
 // charts.js — Chart.js helpers for water-level monitoring
-import { loadConfig as getConfig, getHistory, readingsSince, classifyRisk } from './state.js';
+import {
+  loadConfig as getConfig,
+  getHistory,
+  readingsSince,
+  classifyRisk,
+  status
+} from './state.js';
 import { fmtTime, fmtNum } from './util.js';
 
 const waterColor = '#00B8FF';
@@ -14,6 +20,9 @@ Chart.defaults.color = tickColor;
 const thresholdPlugin = {
   id: 'aquaThresholds',
   beforeDatasetsDraw(chart) {
+    if (status.dataSource === 'firebase' && status.calibrated === false) {
+      return; 
+  }
     const { warnLevel, critLevel } = getConfig();
     const { ctx, chartArea, scales } = chart;
     if (!chartArea) return;
@@ -45,15 +54,30 @@ function niceCeil(v) { return Math.ceil(v * 10) / 10; }
 
 // Downsample readings to at most `maxPts` points (min/max/avg bucket)
 function downsample(readings, maxPts) {
-  if (readings.length <= maxPts) return readings;
-  const bucketSize = Math.ceil(readings.length / maxPts);
+  // Exclude uncalibrated Firebase readings from water-level charts.
+  const validReadings = readings.filter(r =>
+    Number.isFinite(r.level) &&
+    !(r.raw?.mode === 'DEMO' && r.raw?.calibrated === false)
+  );
+
+  if (validReadings.length <= maxPts) return validReadings;
+
+  const bucketSize = Math.ceil(validReadings.length / maxPts);
   const out = [];
-  for (let i = 0; i < readings.length; i += bucketSize) {
-    const chunk = readings.slice(i, i + bucketSize);
+
+  for (let i = 0; i < validReadings.length; i += bucketSize) {
+    const chunk = validReadings.slice(i, i + bucketSize);
     const avgT = chunk.reduce((a, r) => a + r.t, 0) / chunk.length;
     const avgL = chunk.reduce((a, r) => a + r.level, 0) / chunk.length;
-    out.push({ t: avgT, level: avgL, source: chunk[0].source });
+
+    out.push({
+      t: avgT,
+      level: avgL,
+      source: chunk[0].source,
+      distance: chunk[0].distance
+    });
   }
+
   return out;
 }
 
@@ -65,7 +89,13 @@ export function createWaterChart(canvas) {
   const labels = readings.map(r => r.t);
   const levels = readings.map(r => r.level);
 
-  const maxLevel = Math.max(cfg.refHeight, ...levels, cfg.warnLevel, cfg.critLevel) + 0.2;
+  const isFirebaseDemo =
+    status.dataSource === 'firebase' &&
+    status.calibrated === false;
+
+  const maxLevel = isFirebaseDemo
+    ? Math.max(1, ...levels) + 0.2
+    : Math.max(cfg.refHeight, ...levels, cfg.warnLevel, cfg.critLevel) + 0.2;
 
   return new Chart(canvas, {
     type: 'line',
@@ -108,7 +138,7 @@ export function createWaterChart(canvas) {
               return [
                 `Level: ${fmtNum(r.level)} m`,
                 `Distance: ${fmtNum(r.distance * 100, 1)} cm`,
-                `Source: ${r.source === 'live' ? 'ESP32 LIVE' : 'SIMULATED'}`,
+                `Source: ${r.source === 'live' ? 'LIVE SENSOR' : 'SIMULATED'}`,
                 `Risk: ${risk.toUpperCase()}`,
               ];
             },
@@ -148,7 +178,18 @@ export function refreshWaterChart(chart, rangeMs, maxPts = 400) {
   chart.data.labels = readings.map(r => r.t);
   chart.data.datasets[0].data = readings.map(r => r.level);
 
-  const maxLevel = Math.max(cfg.refHeight, ...readings.map(r => r.level), cfg.warnLevel, cfg.critLevel) + 0.2;
+  const isFirebaseDemo =
+    status.dataSource === 'firebase' &&
+    status.calibrated === false;
+
+const maxLevel = isFirebaseDemo
+    ? Math.max(1, ...readings.map(r => r.level)) + 0.2
+    : Math.max(
+        cfg.refHeight,
+        ...readings.map(r => r.level),
+        cfg.warnLevel,
+        cfg.critLevel
+      ) + 0.2;
   chart.options.scales.y.max = niceCeil(maxLevel);
 
   // keep tooltip callback data in sync
@@ -159,7 +200,7 @@ export function refreshWaterChart(chart, rangeMs, maxPts = 400) {
     return [
       `Level: ${fmtNum(r.level)} m`,
       `Distance: ${fmtNum(r.distance * 100, 1)} cm`,
-      `Source: ${r.source === 'live' ? 'ESP32 LIVE' : 'SIMULATED'}`,
+      `Source: ${r.source === 'live' ? 'LIVE SENSOR' : 'SIMULATED'}`,
       `Risk: ${risk.toUpperCase()}`,
     ];
   };

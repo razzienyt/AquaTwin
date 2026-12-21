@@ -6,6 +6,7 @@ import {
 } from './state.js';
 import { notify } from './notifications.js';
 import { clamp } from './util.js';
+import { startFirebasePolling, stopFirebasePolling } from './firebase.js';
 
 let config = loadConfig();
 export function getConfig() { return config; }
@@ -59,7 +60,9 @@ function simulateStep() {
 // ---------------- reading acceptance ----------------
 function acceptReading(level, distance, source, raw) {
   const reading = {
-    t: Date.now(),
+    t: raw?.updatedAt
+  ? Number(raw.updatedAt)
+  : Date.now(),
     level: +level.toFixed(4),
     distance: +distance.toFixed(4),
     source,                 // 'live' | 'sim'
@@ -71,25 +74,40 @@ function acceptReading(level, distance, source, raw) {
   status.lastRaw = raw;
   addReading(reading);
 
-  // risk transition alerts
-  const risk = classifyRisk(reading.level, config.warnLevel, config.critLevel);
+  // Risk classification is disabled for uncalibrated Firebase readings.
+if (!(raw?.mode === 'DEMO' && raw?.calibrated === false)) {
+  const risk = classifyRisk(
+    reading.level,
+    config.warnLevel,
+    config.critLevel
+  );
+
   const prev = status.lastRisk;
+
   if (RISK_RANK[risk] > RISK_RANK[prev]) {
     if (risk === 'warning') {
       notify('warn', 'Warning threshold reached',
-        `Water level ${reading.level.toFixed(2)} m has reached the warning threshold (${config.warnLevel.toFixed(2)} m).`);
+        `Water level ${reading.level.toFixed(2)} m has reached the warning threshold.`);
     } else if (risk === 'critical') {
       notify('crit', 'CRITICAL — flood threshold exceeded',
-        `Water level ${reading.level.toFixed(2)} m has reached the critical threshold (${config.critLevel.toFixed(2)} m). Immediate attention required.`);
+        `Water level ${reading.level.toFixed(2)} m has reached the critical threshold.`);
     }
   } else if (risk === 'normal' && prev !== 'normal') {
     notify('info', 'Water level normalized',
-      `Water level returned to normal range at ${reading.level.toFixed(2)} m.`);
+      `Water level returned to normal range.`);
   }
-  status.lastRisk = risk;
+
+    status.lastRisk = risk;
+  }
+
   emit('status');
-}
-const RISK_RANK = { normal: 0, warning: 1, critical: 2 };
+  }
+
+  const RISK_RANK = {
+    normal: 0,
+    warning: 1,
+    critical: 2
+  };
 
 // ---------------- ESP32 poller ----------------
 let pollTimer = null;
@@ -182,6 +200,75 @@ function schedulePoll() {
   const ms = Math.max(1000, config.pollIntervalMs || 3000);
   pollTimer = setInterval(pollEsp32, ms);
   pollEsp32(); // immediate first attempt
+}
+
+// ---------------- Firebase reading converter ----------------
+function convertFirebaseReading(data) {
+  const distanceCm = Number(data.distance);
+  const levelCm = Number(data.level);
+
+  if (!Number.isFinite(distanceCm) || distanceCm < 0) {
+    throw new Error('Invalid Firebase distance.');
+  }
+
+  if (!Number.isFinite(levelCm) || levelCm < 0) {
+    throw new Error('Invalid Firebase water level.');
+  }
+
+  return {
+    distanceCm,
+    distanceM: distanceCm / 100,
+
+    levelCm,
+    levelM: levelCm / 100,
+
+    originalStatus: data.status,
+    updatedAt: Number(data.updatedAt),
+
+    calibrated: false,
+    mode: 'DEMO',
+  };
+}
+
+function handleFirebaseReading(data) {
+  try {
+    const converted = convertFirebaseReading(data);
+
+    status.firebase = 'online';
+    status.mode = 'DEMO';
+    status.calibrated = false;
+    status.dataSource = 'firebase';
+
+    // Stop simulation while Firebase is active.
+    status.sim.running = false;
+    status.sim.paused = true;
+
+    // Use the actual Firebase measurements.
+    acceptReading(
+      converted.levelM,
+      converted.distanceM,
+      'live',
+      {
+        ...data,
+        ...converted,
+        source: 'firebase',
+        updatedAt: converted.updatedAt,
+        calibrated: false,
+        mode: 'DEMO',
+      }
+    );
+
+    console.log('Firebase reading received:', {
+      level: converted.levelCm + ' cm',
+      distance: converted.distanceCm + ' cm',
+      status: converted.originalStatus,
+    });
+
+    emit('status');
+
+  } catch (error) {
+    console.error('Firebase reading rejected:', error);
+  }
 }
 
 // ---------------- staleness watchdog ----------------
@@ -417,13 +504,22 @@ export async function initDataSource() {
   await loadBackendHistory();
 
   schedulePoll();
+
+  // Firebase reading connection
+  startFirebasePolling((data) => {
+    handleFirebaseReading(data);
+  }, config.pollIntervalMs);
+
   staleTimer = setInterval(staleCheck, 2000);
 
   // If no ESP32 URL configured -> straight into labelled simulation mode.
   if (!esp32Endpoint()) {
     status.esp32 = 'unconfigured';
-    status.mode = 'SIM';
-    startSim();
+
+    // Firebase is the primary data source.
+    // Do not automatically start simulation.
+    status.sim.running = false;
+    status.sim.paused = true;
   }
 
   // re-apply config changes that affect bounds
@@ -434,4 +530,7 @@ export function destroyDataSource() {
   clearInterval(pollTimer);
   clearInterval(staleTimer);
   if (simTimer) clearInterval(simTimer);
+
+  // Stop Firebase polling
+  stopFirebasePolling();
 }

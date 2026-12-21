@@ -31,20 +31,26 @@ export function render(container) {
           <div class="sub">Camp 1 Bridge — real-time synchronized 3D model · drag to orbit, scroll to zoom</div>
         </div>
         <div class="twin-btn-group">
-          <button class="twin-btn" id="btn-reset">Reset View</button>
-          <button class="twin-btn" id="btn-iso">Isometric</button>
-          <button class="twin-btn" id="btn-full">Fullscreen</button>
+           <button class="twin-btn" id="btn-full">Fullscreen</button>
         </div>
       </div>
       <div class="twin-layout">
         <div class="card twin-canvas-card">
-          <div id="twin-canvas"></div>
+          <div id="twin-canvas">
+            <iframe
+              id="unity-frame"
+              src="unity/Camp1WebGL5/index.html"
+               title="Camp 1 Bridge Unity Digital Twin"
+              allow="fullscreen"
+              allowfullscreen>
+            </iframe>
+          </div>
           <div class="twin-overlay-tl">
             <span class="chip ${status.mode === 'SIM' ? 'warn' : 'ok'}" id="twin-mode-chip">
               <span class="dot"></span>${status.mode === 'SIM' ? 'SIMULATION MODE — DEMO DATA' : 'LIVE SENSOR DATA'}
             </span>
           </div>
-          <div class="twin-hint">Left-drag orbit · Right-drag pan · Scroll zoom · Double-click reset</div>
+          <div class="twin-hint">Unity WebGL · Camp 1 Bridge Environment</div>
           <div class="twin-info-panel hidden" id="sensor-panel">
             <div class="tip-name">Sensor Node Alpha</div>
             <div class="tip-level" id="tip-level">—<span class="unit"> m</span></div>
@@ -72,7 +78,6 @@ export function render(container) {
       </div>
     </div>`;
 
-  initScene($('#twin-canvas', container));
   wireButtons(container);
   refreshSide();
 
@@ -530,20 +535,15 @@ function refreshSide() {
 
 // ---------------- buttons ----------------
 function wireButtons(container) {
-  $('#btn-reset', container).onclick = resetView;
-  $('#btn-iso', container).onclick = () => {
-    setIso(!isoMode);
-    refreshBtn(container);
-  };
   $('#btn-full', container).onclick = () => {
     const card = container.querySelector('.twin-canvas-card');
-    if (!document.fullscreenElement) card.requestFullscreen?.();
-    else document.exitFullscreen?.();
+
+    if (!document.fullscreenElement) {
+      card.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
   };
-  if (!fullListenerAdded) {
-    fullListenerAdded = true;
-    document.addEventListener('fullscreenchange', () => onResize());
-  }
 }
 function refreshBtn(container) {
   const b = $('#btn-iso', container);

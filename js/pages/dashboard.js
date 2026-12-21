@@ -126,25 +126,51 @@ function renderBanner() {
 
   const cfg = getConfig();
   const mode = status.mode;
+
+  const isFirebaseDemo =
+    status.dataSource === 'firebase' &&
+    status.calibrated === false;
+
+  const firebaseOnline = status.firebase === 'online';
   const espOnline = status.esp32 === 'online';
   const hasReading = !!status.lastReadingAt;
 
   const fresh = hasReading &&
     (Date.now() - status.lastReadingAt) < 20000;
 
-  const modeChip = mode === 'LIVE'
-    ? '<span class="chip ok"><span class="dot"></span>LIVE SENSOR DATA</span>'
-    : '<span class="chip warn"><span class="dot"></span>SIMULATION MODE — DEMO DATA</span>';
+  let modeChip;
 
-  el.innerHTML = `
-    <div>
-      <div class="sys-name">AquaTwin System Status</div>
-      <div class="sys-sub">
-        Camp 1 Bridge · ${cfg.sensorId} · ${cfg.sensorName}
-      </div>
-    </div>
+  if (isFirebaseDemo) {
+    modeChip = `
+      <span class="chip warn">
+        <span class="dot"></span>
+        DEMO / UNCALIBRATED DATA
+      </span>
+    `;
+  } else if (mode === 'LIVE') {
+    modeChip = `
+      <span class="chip ok">
+        <span class="dot"></span>
+        LIVE SENSOR DATA
+      </span>
+    `;
+  } else {
+    modeChip = `
+      <span class="chip warn">
+        <span class="dot"></span>
+        SIMULATION MODE — DEMO DATA
+      </span>
+    `;
+  }
 
-    <div class="banner-chips">
+  const connectionChip = isFirebaseDemo
+    ? `
+      <span class="chip ${firebaseOnline ? 'ok' : 'bad'}">
+        <span class="dot"></span>
+        FIREBASE ${firebaseOnline ? 'CONNECTED' : 'OFFLINE'}
+      </span>
+    `
+    : `
       <span class="chip ${espOnline ? 'ok' : 'bad'}">
         <span class="dot"></span>
         ESP32 ${
@@ -155,6 +181,18 @@ function renderBanner() {
               : 'OFFLINE'
         }
       </span>
+    `;
+
+  el.innerHTML = `
+    <div>
+      <div class="sys-name">AquaTwin System Status</div>
+      <div class="sys-sub">
+        Camp 1 Bridge · ${cfg.sensorId} · ${cfg.sensorName}
+      </div>
+    </div>
+
+    <div class="banner-chips">
+      ${connectionChip}
 
       <span class="chip ${hasReading ? (fresh ? 'ok' : 'warn') : 'bad'}">
         <span class="dot"></span>
@@ -184,12 +222,21 @@ function renderBanner() {
 function renderCards() {
   const cfg = getConfig();
   const r = status.lastReading;
-  const level = r ? r.level : null;
 
-  const risk = classifyRisk(
-    level,
-    cfg.warnLevel,
-    cfg.critLevel
+  const isFirebaseDemo =
+    status.dataSource === 'firebase' &&
+    status.calibrated === false;
+
+  const level = isFirebaseDemo
+    ? null
+    : (r ? r.level : null);
+
+  const risk = isFirebaseDemo
+    ? 'uncalibrated'
+    : classifyRisk(
+        level,
+        cfg.warnLevel,
+        cfg.critLevel
   );
 
   // Card 1: Water level
@@ -237,7 +284,13 @@ function renderCards() {
     cardLevel.innerHTML = `
       <div class="stat-label">
         Current Water Level
-        ${status.mode === 'SIM' ? '<span class="tag sim">Sim</span>' : ''}
+        ${
+          isFirebaseDemo
+            ? '<span class="tag sim">DEMO / UNCALIBRATED</span>'
+            : status.mode === 'SIM'
+              ? '<span class="tag sim">Sim</span>'
+              : ''
+        }
       </div>
 
       <div class="stat-value">
@@ -254,107 +307,148 @@ function renderCards() {
 
   // Card 2: Flood risk
 
-  const alertMap = {
-    normal: 'Alert Level 0 — Normal',
-    warning: 'Alert Level 1 — Warning',
-    critical: 'Alert Level 2 — CRITICAL'
-  };
+const alertMap = {
+  normal: 'Alert Level 0 — Normal',
+  warning: 'Alert Level 1 — Warning',
+  critical: 'Alert Level 2 — CRITICAL',
+  uncalibrated: 'Official flood risk classification unavailable.'
+};
 
-  const cardRisk = getPageElement('#card-risk');
+const cardRisk = getPageElement('#card-risk');
 
-  if (cardRisk) {
-    cardRisk.innerHTML = `
-      <div class="stat-label">Flood Risk Status</div>
+if (cardRisk) {
+  cardRisk.innerHTML = `
+    <div class="stat-label">Flood Risk Status</div>
 
-      <div>
-        <span class="risk-pill ${risk}">
-          <span class="dot"></span>
-          ${risk.toUpperCase()}
-        </span>
-      </div>
+    <div>
+      <span class="risk-pill ${risk}">
+        <span class="dot"></span>
+        ${risk === 'uncalibrated' ? 'NOT CALIBRATED' : risk.toUpperCase()}
+      </span>
+    </div>
 
-      <div class="stat-sub">${alertMap[risk]}</div>
+    <div class="stat-sub">${alertMap[risk]}</div>
 
-      <div class="stat-sub">
-        Warn ≥ ${cfg.warnLevel.toFixed(2)} m ·
-        Crit ≥ ${cfg.critLevel.toFixed(2)} m
-      </div>
-    `;
-  }
-
+    ${
+      isFirebaseDemo
+        ? '<div class="stat-sub">DEMO / UNCALIBRATED DATA</div>'
+        : `
+          <div class="stat-sub">
+            Warn ≥ ${cfg.warnLevel.toFixed(2)} m ·
+            Crit ≥ ${cfg.critLevel.toFixed(2)} m
+          </div>
+        `
+    }
+  `;
+}
   // Card 3: Ultrasonic sensor
 
-  const distOk = status.lastDistance !== null;
-  const cardUltrasonic = getPageElement('#card-ultrasonic');
+const distOk = status.lastDistance !== null;
 
-  if (cardUltrasonic) {
-    cardUltrasonic.innerHTML = `
-      <div class="stat-label">Ultrasonic Sensor</div>
+const cardUltrasonic = getPageElement('#card-ultrasonic');
 
-      <div class="stat-value" style="font-size:20px">
-        ${distOk ? 'OK' : '—'}
-      </div>
+if (cardUltrasonic) {
+  cardUltrasonic.innerHTML = `
+    <div class="stat-label">
+      Ultrasonic Sensor
+      ${
+        isFirebaseDemo
+          ? '<span class="tag sim">DEMO</span>'
+          : ''
+      }
+    </div>
 
-      <div class="stat-sub">
-        Distance:
-        <strong>
-          ${
-            distOk
-              ? fmtNum(status.lastDistance * 100, 1) + ' cm'
-              : '—'
-          }
-        </strong>
-      </div>
+    <div class="stat-value" style="font-size:20px">
+      ${distOk ? 'OK' : '—'}
+    </div>
 
-      <div class="stat-sub">
-        Comm:
-        <strong>
-          ${status.mode === 'LIVE' ? 'LIVE LINK' : 'SIMULATED'}
-        </strong>
-      </div>
-    `;
-  }
+    <div class="stat-sub">
+      Distance:
+      <strong>
+        ${
+          distOk
+            ? fmtNum(status.lastDistance * 100, 1) + ' cm'
+            : '—'
+        }
+      </strong>
+    </div>
 
-  // Card 4: ESP32 connection
+    <div class="stat-sub">
+      Comm:
+      <strong>
+        ${
+          isFirebaseDemo
+            ? 'FIREBASE DEMO LINK'
+            : status.mode === 'LIVE'
+              ? 'LIVE LINK'
+              : 'SIMULATED'
+        }
+      </strong>
+    </div>
 
-  const espState = status.esp32;
+    ${
+      isFirebaseDemo
+        ? '<div class="stat-sub">Distance reading is uncalibrated.</div>'
+        : ''
+    }
+  `;
+}
 
-  const espLabel = espState === 'online'
+  // Card 4: ESP32 / Firebase connection
+
+const connectionOnline = isFirebaseDemo
+  ? status.firebase === 'online'
+  : status.esp32 === 'online';
+
+const connectionLabel = isFirebaseDemo
+  ? (connectionOnline ? 'Firebase Connected' : 'Firebase Offline')
+  : status.esp32 === 'online'
     ? 'Connected'
-    : espState === 'unconfigured'
+    : status.esp32 === 'unconfigured'
       ? 'Not configured'
-      : espState === 'connecting'
+      : status.esp32 === 'connecting'
         ? 'Connecting…'
         : 'Disconnected';
 
-  const cardEsp32 = getPageElement('#card-esp32');
+const cardEsp32 = getPageElement('#card-esp32');
 
-  if (cardEsp32) {
-    cardEsp32.innerHTML = `
-      <div class="stat-label">ESP32 Connection</div>
+if (cardEsp32) {
+  cardEsp32.innerHTML = `
+    <div class="stat-label">
+      ${isFirebaseDemo ? 'Firebase Connection' : 'ESP32 Connection'}
+    </div>
 
-      <div class="stat-value"
-        style="font-size:20px;color:${
-          espState === 'online'
-            ? 'var(--success)'
-            : 'var(--critical)'
-        }">
-        ${espLabel}
-      </div>
+    <div class="stat-value"
+      style="font-size:20px;color:${
+        connectionOnline
+          ? 'var(--success)'
+          : 'var(--critical)'
+      }">
+      ${connectionLabel}
+    </div>
 
-      <div class="stat-sub">
-        Endpoint:
-        <span class="mono">${cfg.esp32Url || 'not set'}</span>
-      </div>
+    <div class="stat-sub">
+      ${
+        isFirebaseDemo
+          ? 'Source: Firebase Realtime Database'
+          : `Endpoint: <span class="mono">${cfg.esp32Url || 'not set'}</span>`
+      }
+    </div>
 
-      <div class="stat-sub">
-        Last comm:
-        <strong>
-          ${status.lastReadingAt ? timeAgo(status.lastReadingAt) : '—'}
-        </strong>
-      </div>
-    `;
-  }
+    <div class="stat-sub">
+      Last comm:
+      <strong>
+        ${status.lastReadingAt ? timeAgo(status.lastReadingAt) : '—'}
+      </strong>
+    </div>
+
+    ${
+      isFirebaseDemo
+        ? '<div class="stat-sub">DEMO / UNCALIBRATED</div>'
+        : ''
+    }
+  `;
+}
 
   // Card 5: Last update
 
@@ -362,8 +456,11 @@ function renderCards() {
     ? Date.now() - status.lastReadingAt
     : null;
 
-  const staleLimit = status.mode === 'LIVE'
-    ? Math.max(15000, cfg.pollIntervalMs * 4)
+  const staleLimit = (
+    status.mode === 'LIVE' ||
+    status.dataSource === 'firebase'
+  )
+    ? Math.max(20000, cfg.pollIntervalMs * 4)
     : 15000;
 
   const fresh = age !== null &&
@@ -551,15 +648,46 @@ function renderGauge() {
 function updateGauge() {
   const cfg = getConfig();
 
-  const level = status.lastReading
-    ? status.lastReading.level
-    : null;
+  const isFirebaseDemo =
+    status.dataSource === 'firebase' &&
+    status.calibrated === false;
+
+  const level = isFirebaseDemo
+    ? null
+    : (status.lastReading
+        ? status.lastReading.level
+        : null);
 
   const needle = getPageElement('#gauge-needle');
   const text = getPageElement('#gauge-level-text');
   const explain = getPageElement('#gauge-explain');
 
-  if (!needle || !text || !explain || level === null) return;
+  if (!needle || !text || !explain) return;
+
+  // Firebase demo data is not calibrated.
+  if (isFirebaseDemo) {
+    needle.style.transform = 'rotate(0deg)';
+    text.textContent = 'N/A';
+
+    explain.innerHTML = `
+      <strong>NOT CALIBRATED</strong> —
+      The Firebase sensor reading is available, but the
+      physical sensor model and calibration settings are
+      not yet verified.
+
+      Official water level and flood risk cannot be determined.
+      <br><br>
+      <strong>Mode:</strong> DEMO / UNCALIBRATED
+    `;
+
+    return;
+  }
+
+  if (level === null || !Number.isFinite(level)) {
+    text.textContent = 'N/A';
+    explain.textContent = 'Waiting for a valid water-level reading.';
+    return;
+  }
 
   const max = cfg.refHeight;
   const angle = 180 - clamp(level / max, 0, 1) * 180;
@@ -836,11 +964,22 @@ function refreshAll() {
   const src = getPageElement('#chart-source');
 
   if (src) {
-    src.textContent = status.mode === 'SIM'
-      ? 'SIMULATED DATA'
-      : 'LIVE SENSOR DATA';
+    const isFirebaseDemo =
+      status.dataSource === 'firebase' &&
+      status.calibrated === false;
 
-    src.classList.toggle('sim', status.mode === 'SIM');
+    if (isFirebaseDemo) {
+      src.textContent = 'FIREBASE DEMO / UNCALIBRATED';
+    } else {
+      src.textContent = status.mode === 'SIM'
+        ? 'SIMULATED DATA'
+        : 'LIVE SENSOR DATA';
+    }
+
+    src.classList.toggle(
+      'sim',
+      status.mode === 'SIM' || isFirebaseDemo
+    );
   }
 
   if (chart) {

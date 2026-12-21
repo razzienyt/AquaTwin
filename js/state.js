@@ -114,21 +114,27 @@ export function readingsSince(ts) {
 
 // ---------- runtime status ----------
 export const status = {
-  esp32: 'connecting',        // 'connecting' | 'online' | 'offline' | 'unconfigured'
-  mode: 'SIM',                // 'LIVE' | 'SIM'
+  esp32: 'connecting',
+  firebase: 'connecting',
+  mode: 'SIM',
+  calibrated: false,
+  dataSource: 'simulation',
+
   lastReadingAt: null,
-  lastReading: null,          // latest accepted reading
+  lastReading: null,
   lastDistance: null,
-  lastRaw: null,              // raw sensor response for display
+  lastRaw: null,
+
   sim: {
     running: false,
     paused: false,
-    rainfall: 1,              // 0 low, 1 moderate, 2 heavy
-    flow: 1,                  // 0 low, 1 moderate, 2 high
+    rainfall: 1,
+    flow: 1,
     level: DEFAULT_CONFIG.simBaseLevel,
     durationMin: DEFAULT_CONFIG.simDurationMin,
     elapsedMin: 0,
   },
+
   lastRisk: 'normal',
 };
 
